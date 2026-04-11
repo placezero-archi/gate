@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>의사결정 어시스턴트 - 접속</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    display: flex; align-items: center; justify-content: center;
+    color: #e2e8f0;
+  }
+  .card {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 24px;
+    padding: 48px;
+    max-width: 480px;
+    width: 90%;
+    text-align: center;
+  }
+  .logo {
+    width: 64px; height: 64px; border-radius: 16px;
+    background: #2563eb; color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; font-weight: 800;
+    margin: 0 auto 24px;
+  }
+  h1 { font-size: 24px; font-weight: 700; margin-bottom: 8px; color: #fff; }
+  .subtitle { font-size: 14px; color: #94a3b8; margin-bottom: 32px; }
+  .url-box {
+    background: rgba(37,99,235,0.15);
+    border: 1px solid rgba(37,99,235,0.3);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .url-label { font-size: 11px; color: #94a3b8; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; }
+  .url-link {
+    display: block; font-size: 15px; font-weight: 600; color: #93c5fd;
+    text-decoration: none; word-break: break-all; margin-bottom: 14px;
+  }
+  .url-link:hover { color: #bfdbfe; text-decoration: underline; }
+  .btn-row { display: flex; gap: 8px; justify-content: center; }
+  .btn {
+    padding: 10px 24px; border: none; border-radius: 8px;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .btn-primary { background: #2563eb; color: white; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-secondary { background: rgba(255,255,255,0.1); color: #94a3b8; }
+  .btn-secondary:hover { background: rgba(255,255,255,0.15); }
+  .copied { background: #059669 !important; color: white !important; }
+  .status { margin-top: 20px; font-size: 13px; color: #94a3b8; }
+  .updated { margin-top: 16px; font-size: 11px; color: #475569; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">AI</div>
+  <h1>의사결정 어시스턴트</h1>
+  <p class="subtitle">로컬 LLM 기반 업무 의사결정 보조 챗봇</p>
+
+  <div class="url-box">
+    <div class="url-label">접속 URL</div>
+    <a id="url" class="url-link" href="#" target="_blank">로딩 중...</a>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="goChat()">챗봇 접속</button>
+      <button class="btn btn-secondary" id="copy-btn" onclick="copyUrl()">URL 복사</button>
+    </div>
+  </div>
+
+  <div class="status" id="status">상태 확인 중...</div>
+  <div class="updated" id="updated"></div>
+</div>
+
+<script>
+const GIST_URL = 'https://gist.githubusercontent.com/placezero-archi/5f52976ed50714b4a156b188f2817f8b/raw/tunnel_url.json';
+
+async function loadUrl() {
+  try {
+    const res = await fetch(GIST_URL + '?t=' + Date.now());
+    const data = await res.json();
+    const el = document.getElementById('url');
+    el.href = data.url;
+    el.textContent = data.url;
+    document.getElementById('status').textContent = '서비스 운영 중';
+    document.getElementById('status').style.color = '#22c55e';
+    if (data.updated) {
+      document.getElementById('updated').textContent = '마지막 업데이트: ' + data.updated;
+    }
+  } catch {
+    document.getElementById('url').textContent = '서버 정보를 불러올 수 없습니다';
+    document.getElementById('status').textContent = '오프라인';
+    document.getElementById('status').style.color = '#ef4444';
+  }
+}
+
+function goChat() {
+  const url = document.getElementById('url').href;
+  if (url && url.startsWith('http')) window.open(url, '_blank');
+}
+
+function copyUrl() {
+  const url = document.getElementById('url').textContent;
+  if (url && url.startsWith('http')) {
+    navigator.clipboard.writeText(url);
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = '복사 완료';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'URL 복사'; btn.classList.remove('copied'); }, 2000);
+  }
+}
+
+loadUrl();
+setInterval(loadUrl, 60000);
+</script>
+</body>
+</html>
